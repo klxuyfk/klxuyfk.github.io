@@ -1,0 +1,80 @@
+# Shared settings for the English (mkdocs.en.yml) and Japanese (mkdocs.ja.yml) sites.
+# Toolchain pinned to the same family as the VPMDK documentation site: mkdocs 1.6.1 +
+# mkdocs-material 9.5.x. Material is in maintenance mode (critical fixes until 2027-05);
+# the content is plain Markdown + YAML front matter, so it can move to Zensical (which has a
+# blog plugin) or Hugo without rewriting posts.
+repo_url: https://github.com/klxuyfk
+repo_name: klxuyfk
+copyright: >-
+  © 2026 klxuyfk. Text CC BY 4.0, code snippets BSD-3-Clause unless stated otherwise.
+  VASP is a registered trademark of VASP Software GmbH; the tools described here are
+  independent and not affiliated with it. Other names are trademarks of their respective owners.
+
+theme:
+  name: material
+  font: false            # no Google Fonts request; system fonts
+  custom_dir: overrides
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+extra:
+  author:
+    name: klxuyfk
+    github: https://github.com/klxuyfk
+  # Category URLs must be ASCII (the hook enforces it). Names not listed are lower-cased and hyphenated.
+  category_slugs:
+    数学: mathematics
+    Mathematics: mathematics
+  docs_sites:
+    VPMDK: https://klxuyfk.github.io/VPMDK/
+  # Google Search Console ownership check (meta-tag method): paste the content value of the
+  # <meta name="google-site-verification" ...> tag that Search Console shows. Empty = not emitted.
+  # (Alternative: put the googleXXXX.html file it offers into en/ ; it is copied as-is to the site root.)
+  google_site_verification: ""
+  # Version of the next VPMDK release. Posts write @VPMDK_RELEASE@; empty = not decided yet.
+  # SITE_RELEASE=1 builds fail while it is empty.
+  vpmdk_release: "0.6.0"
+  # The VPMDK docs site is live (checked 2026-11-30). docs_llms: whether it serves llms.txt (it does not yet).
+  docs_live: true
+  docs_llms: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/klxuyfk
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+
+# KaTeX is added by hooks/site_hooks.py only to pages that contain formulas.
+
+hooks:
+  - hooks/site_hooks.py
+
+validation:
+  omitted_files: warn
+  absolute_links: info
+  unrecognized_links: warn

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{#- Site-wide head additions. hreflang alternates, Open Graph and JSON-LD are injected by
+    hooks/site_hooks.py (they need per-page data that is easier to compute in Python). -#}
+{% block extrahead %}
+  {{ super() }}
+  {% if config.extra.google_site_verification %}
+  <meta name="google-site-verification" content="{{ config.extra.google_site_verification }}">
+  {% endif %}
+  {% if config.extra.site_lang == "en" %}
+  <link rel="alternate" type="application/atom+xml" title="{{ config.site_name }} (English)" href="{{ config.site_url }}feed.xml">
+  {% else %}
+  <link rel="alternate" type="application/atom+xml" title="{{ config.site_name }} (日本語)" href="{{ config.site_url }}feed.xml">
+  {% endif %}
+{% endblock %}
+{#- No analytics script: measurement is Google Search Console only (no tag needed). -#}
+{% block analytics %}{% endblock %}

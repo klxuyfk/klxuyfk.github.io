@@ -1,0 +1,39 @@
+# klxuyfk.github.io — English site (served at /).
+# Build both languages with ./build.sh (the Japanese site is a second MkDocs project under /ja/,
+# which gives a correct <html lang>, per-language search and per-language feeds).
+INHERIT: mkdocs.base.yml
+site_name: klxuyfk
+site_description: >-
+  Projects, tutorials and release notes by klxuyfk: VPMDK (machine-learning potentials on
+  VASP-style folders), Zen Kaku Stencil and cm-ramanujan-pi.
+site_url: https://klxuyfk.github.io/
+docs_dir: en
+site_dir: _build
+theme:
+  language: en
+extra:
+  site_lang: en
+  # How the site is written, in one sentence: used for JSON-LD creditText and llms.txt (not shown in posts).
+  ai_note_plain: "Text, and some of the checks described in the posts, by Claude (Anthropic); reviewed by klxuyfk, who is responsible for the content."
+  alternate:
+    - name: English
+      link: /
+      lang: en
+    - name: 日本語
+      link: /ja/
+      lang: ja
+plugins:
+  - search
+  - blog:
+      blog_dir: blog
+      post_url_format: "{slug}"
+      post_date_format: medium
+      archive: false
+      draft: !ENV [SITE_INCLUDE_DRAFTS, false]
+      categories: true
+nav:
+  - Projects: index.md
+  - Blog:
+      - blog/index.md
+  - VPMDK docs: https://klxuyfk.github.io/VPMDK/
+  - About: about.md

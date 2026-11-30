@@ -1,0 +1,39 @@
+# klxuyfk.github.io/ja/ — Japanese site. Built by ./build.sh after the English site.
+INHERIT: mkdocs.base.yml
+site_name: klxuyfk
+site_description: >-
+  klxuyfk のプロジェクト（VPMDK、Zen Kaku Stencil、cm-ramanujan-pi）の解説・使い方・お知らせ。
+site_url: https://klxuyfk.github.io/ja/
+copyright: >-
+  © 2026 klxuyfk。文章は CC BY 4.0、コード片は特に断りがなければ BSD-3-Clause。VASP は VASP Software GmbH の登録商標で、
+  ここで紹介する道具は同社と関係がありません。そのほかの名称は各社の商標です。
+docs_dir: ja
+site_dir: _build/ja
+theme:
+  language: ja
+extra:
+  site_lang: ja
+  ai_note_plain: "文章と記事中の確認の一部は Claude（Anthropic）が行い、klxuyfk が確かめています。内容の責任は klxuyfk にあります。"
+  alternate:
+    - name: English
+      link: /
+      lang: en
+    - name: 日本語
+      link: /ja/
+      lang: ja
+plugins:
+  - search:
+      lang: ja
+  - blog:
+      blog_dir: blog
+      post_url_format: "{slug}"
+      post_date_format: long
+      archive: false
+      draft: !ENV [SITE_INCLUDE_DRAFTS, false]
+      categories: true
+nav:
+  - プロジェクト: index.md
+  - ブログ:
+      - blog/index.md
+  - VPMDK の文書: https://klxuyfk.github.io/VPMDK/
+  - About: about.md

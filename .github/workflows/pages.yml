@@ -1,0 +1,52 @@
+# Deploys klxuyfk.github.io from the main branch.
+# The full pre-publish check runs locally before every push and leaves .prepublish_ok (a hash of
+# the sources it checked, marked "release" for release builds). CI rebuilds, repeats the deny-list
+# check from a repository secret, and refuses sources that differ from the checked ones.
+# Needs: Settings -> Pages -> Source = GitHub Actions, and a repository secret SITE_DENYLIST
+# (strings that must not be published, one per line; kept out of the repository).
+name: pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Build (fails on a deny-listed string or an unchecked change)
+        env:
+          SITE_DENYLIST: ${{ secrets.SITE_DENYLIST }}
+        run: |
+          test -n "$SITE_DENYLIST" || { echo "SITE_DENYLIST secret is not set"; exit 1; }
+          printf '%s\n' "$SITE_DENYLIST" > "$RUNNER_TEMP/denylist.txt"
+          SKIP_PRIVATE_CHECKS=1 SITE_DENYLIST_FILE="$RUNNER_TEMP/denylist.txt" ./build.sh --verify-stamp
+      - name: Require a release check for deployment
+        if: github.event_name == 'push'
+        run: grep -q ' release$' .prepublish_ok || { echo "run SITE_RELEASE=1 ./build.sh locally before publishing"; exit 1; }
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push'
+        with:
+          path: _build
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
