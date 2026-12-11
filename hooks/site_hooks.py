@@ -217,6 +217,9 @@ def on_post_page(output, page, config, **kwargs):
                  f'<script defer src="{k}katex.min.js"></script>',
                  f'<script defer src="{k}contrib/auto-render.min.js"></script>',
                  f'<script defer src="{rel}javascripts/katex-init.js"></script>']
+    if 'class="contact-mail"' in output:
+        rel = "../" * page.url.count("/")
+        head.append(f'<script defer src="{rel}javascripts/contact.js"></script>')
 
     author = config["extra"].get("author", {})
     person = {"@type": "Person", "name": author.get("name", ""),

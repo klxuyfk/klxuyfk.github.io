@@ -12,6 +12,7 @@ published at [github.com/klxuyfk](https://github.com/klxuyfk), mostly tools for 
 materials science.
 
 - Bugs and questions about a project: the issue tracker of its GitHub repository.
+- Other inquiries: <span class="contact-mail" data-m="116.118.106.53.106.117.112.52.118.108.123.121.118.106.71.123.106.104.123.117.118.106">c0ntact (at) c0rte0-inc (dot) c0m — read each 0 as the letter o</span>
 - Text on this site is CC BY 4.0. Code snippets are BSD-3-Clause unless a post says otherwise.
 - The site sets no cookies and loads no analytics script. Pages with formulas load the KaTeX
   library from cdnjs.cloudflare.com.
