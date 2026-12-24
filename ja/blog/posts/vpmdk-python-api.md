@@ -1,5 +1,7 @@
 ---
-date: 2026-12-18
+date:
+  created: 2026-12-18
+  updated: 2026-12-24
 slug: vpmdk-python-api
 description: >-
   ASE のスクリプトで VPMDK の BackendConfig を差し替えるだけで機械学習ポテンシャルを切り替えて比べる方法を、relax・single_point・md・get_calculator などの使い方とともに紹介する。Si・Al・MgO・NaCl を CHGNet と MACE で構造緩和すると、格子定数の実験値からのずれは −0.28〜+1.30 % だった。
@@ -109,6 +111,7 @@ for backend in (chgnet, mace):
 
 結果は通常の Python のオブジェクトとして返り、`potential_energy`、`forces`、`stress`、`atoms`、`steps`、`converged` の属性で値を取り出せる。指定しないかぎり、`OUTCAR` や `vasprun.xml` は書き出さない。
 本記事で実際に使うのは `relax` と `single_point` で、`md` は参考として一覧に載せた。
+なお、`md` は既定では熱浴を使わない（NVE）。`temperature` は初速を決める温度で、その温度を保つには `thermostat` で熱浴も指定する。
 
 ## 例：4 つの結晶で CHGNet と MACE を比べる
 

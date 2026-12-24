@@ -1,5 +1,7 @@
 ---
-date: 2026-12-18
+date:
+  created: 2026-12-18
+  updated: 2026-12-24
 slug: vpmdk-python-api
 description: >-
   Switch machine-learning potentials in ASE through one VPMDK BackendConfig object. CHGNet and
@@ -131,6 +133,8 @@ stops when the largest force, including the stress converted to force units, is 
 The results are plain objects (`potential_energy`, `forces`, `stress`, `atoms`, `steps`,
 `converged`). No `OUTCAR` or `vasprun.xml` is written unless you ask for it. This post runs
 `relax` and `single_point`; `md` is listed for completeness.
+By default `md` runs without a thermostat (NVE): `temperature` only sets the initial velocities,
+so choose a thermostat with `thermostat` if you need to hold that temperature.
 
 ## Example: CHGNet and MACE on four crystals
 
