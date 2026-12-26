@@ -12,7 +12,7 @@ description: >-
 
 ## VPMDK
 
-機械学習ポテンシャル（CHGNet、MACE、SevenNet、ORB、MatterSim、FAIRChem、GRACE、DeePMD など 26 種）を、
+機械学習ポテンシャル（CHGNet、MACE、SevenNet、ORB、MatterSim、FAIRChem、GRACE、DeePMD など 32 種以上）を、
 VASP 形式の計算フォルダのまま、あるいは ASE 向けの Python API から動かすツール。`POSCAR`・`INCAR`・`BCAR` を読み、
 `CONTCAR`・`OUTCAR`・`OSZICAR`・`vasprun.xml`・`XDATCAR` を書くので、phonopy や VTST、構造探索のドライバがそのまま使えます。
 

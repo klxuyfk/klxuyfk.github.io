@@ -12,7 +12,7 @@ Research software and other small things I build and maintain. News and tutorial
 
 ## VPMDK
 
-Runs machine-learning interatomic potentials (26 backends, including CHGNet, MACE, SevenNet,
+Runs machine-learning interatomic potentials (32+ backends, including CHGNet, MACE, SevenNet,
 ORB, MatterSim, FAIRChem, GRACE and DeePMD) on VASP-style calculation folders, and through a Python API
 for ASE. Reads `POSCAR`, `INCAR` and `BCAR`; writes `CONTCAR`, `OUTCAR`, `OSZICAR`,
 `vasprun.xml` and `XDATCAR`, so phonopy, VTST and structure-search drivers keep working.
