@@ -1,7 +1,7 @@
 ---
 date:
   created: 2026-12-18
-  updated: 2026-12-24
+  updated: 2026-12-26
 slug: vpmdk-python-api
 description: >-
   Switch machine-learning potentials in ASE through one VPMDK BackendConfig object. CHGNet and
@@ -134,7 +134,9 @@ The results are plain objects (`potential_energy`, `forces`, `stress`, `atoms`, 
 `converged`). No `OUTCAR` or `vasprun.xml` is written unless you ask for it. This post runs
 `relax` and `single_point`; `md` is listed for completeness.
 By default `md` runs without a thermostat (NVE): `temperature` only sets the initial velocities,
-so choose a thermostat with `thermostat` if you need to hold that temperature.
+so choose a thermostat with `thermostat` if you need to hold that temperature. From VPMDK 0.6.2
+on, `md` keeps nonzero velocities already on the structure instead of drawing new ones; pass
+`initialize_velocities=True` to draw them at every call, as 0.6.1 and earlier did.
 
 ## Example: CHGNet and MACE on four crystals
 

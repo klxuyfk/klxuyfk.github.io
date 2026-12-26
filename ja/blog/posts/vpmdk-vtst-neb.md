@@ -1,5 +1,7 @@
 ---
-date: 2026-12-11
+date:
+  created: 2026-12-11
+  updated: 2026-12-26
 slug: vpmdk-vtst-neb
 description: >-
   VASP と VTST の NEB の手順のまま、DFT の代わりに機械学習ポテンシャルで climbing image NEB を計算する。nebmake.pl でイメージを作り、vpmdk で実行し、nebresults.pl で結果をまとめる。Al の空孔移動（31 原子、5 イメージ）は GPU で 14 秒（CPU 2 コアで 74 秒）、障壁は 0.60 eV だった。
@@ -21,7 +23,7 @@ faq:
   - q: VTST のどの機能に対応している？
     a: ふつうの NEB（ICHAIN = 0）と、そのオプションとしての climbing image、SPRING のばね定数、IOPT による最適化アルゴリズムの選択だ。IOPT の各値には ASE の最適化アルゴリズムを割り当てている（1 は LBFGS、3 は Quick-Min の代わりに MDMin、7 は FIRE。5 は BFGS で、2・4・6・8 は警告を出して BFGS を使う）。dimer など、ICHAIN で選ぶほかの方法は実装していない。
   - q: VTST のスクリプトを書き換える必要はある？
-    a: ない。イメージのフォルダごとに OUTCAR・OSZICAR・CONTCAR・vasprun.xml ができ、OUTCAR には nebresults.pl が読む接線方向の力の行も入るので、nebresults.pl・nebbarrier.pl・nebmovie.pl は VASP の出力と同じように読める。ただし 1 点だけ違いがあり、nebef.pl が並べる各 OUTCAR の力は、NEB の力ではなく、原子にかかる本当の力の最大値である。
+    a: ない。イメージのフォルダごとに OUTCAR・OSZICAR・CONTCAR・vasprun.xml ができ、OUTCAR には nebresults.pl が読む接線方向の力の行も入るので、nebresults.pl・nebbarrier.pl・nebmovie.pl は VASP の出力と同じように読める。nebef.pl が並べる力は、VPMDK 0.6.2 以降では NEB の力の最大値である（0.6.1 以前では、原子にかかる本当の力の最大値だった）。
 ---
 
 # 機械学習ポテンシャルと VTST で NEB を回す（VPMDK）
@@ -190,7 +192,7 @@ vpmdk
 
 これらのタグを VPMDK は次のように扱う。
 
-- 番号付きのイメージのフォルダと `IMAGES` があり、かつ `NSW > 0`・`IBRION > 0` のとき、ばねでつないだ NEB を実行する（中身は ASE の NEB で、接線は improved tangent）。
+- 番号付きのイメージのフォルダと `IMAGES` があり、かつ `NSW > 0`・`IBRION` が 1〜3 のとき、ばねでつないだ NEB を実行する（中身は ASE の NEB で、接線は improved tangent）。
 - `LCLIMB = .TRUE.` で climbing image を使う。**書かないと無効**で、VTST の既定とは逆だ。その場合 VPMDK は警告を出す。
 - `SPRING = -5` の符号は VTST の慣例によるもので、VPMDK は絶対値をばね定数として使う。
 - `IOPT` で ASE の最適化アルゴリズムを選ぶ。`7` は FIRE、`1` は LBFGS、`3` は MDMin（VTST の Quick-Min の代わり）だ。`5` は BFGS で、`2`・`4`・`6`・`8` は警告を出して BFGS になる。
@@ -234,8 +236,9 @@ MACE-MPA-0 は、この移動について DFT をよく再現している。
 
 ここで示したのは、VTST の手順が MLP でもそのまま使え、左右対称な経路が GPU で 14 秒（CPU 2 コアでも 74 秒）で得られることである。
 
-`nebresults.pl` が書き出す `nebef.dat` には、各イメージの `OUTCAR` にある力が並ぶ。VPMDK の `OUTCAR` では、これは原子にかかる本当の力の最大値であり、最適化に使う NEB の力ではない（収束したかどうかは、ログの `NEB converged` の行で判断する）。この値は、イメージ 1・2・4・5 で 0.53〜0.55 eV/Å、climbing image で 0.02 eV/Å だった。
-イメージ 1・2・4・5 の大きな値は、失敗のしるしではない。経路の坂の途中では本当の力に経路に沿った成分があり、NEB はその成分を取り除く。0 になる必要があるのは経路に垂直な成分だけである。鞍点では本当の力そのものが 0 になる。
+`nebresults.pl` が書き出す `nebef.dat` には、各イメージの `OUTCAR` にある力が並ぶ。VPMDK 0.6.2 以降では、動くイメージの値は最適化に使う NEB の力の最大値で、収束の判定に使う値と同じである。0.6.2 で計算し直すと、イメージ 1〜5 で 0.019〜0.023 eV/Å となり、どれも `EDIFFG` で指定した 0.03 eV/Å を下回った。
+
+0.6.1 以前では、同じ欄に原子にかかる本当の力の最大値が入るので、収束したバンドでもイメージ 1・2・4・5 の値は 0.53〜0.55 eV/Å と大きい。経路の坂の途中では、本当の力に経路に沿った成分が残るためで、失敗のしるしではない。エネルギーと障壁は、どちらのバージョンでも同じである。
 
 [^dft]: VASP 6.5.1、PBE（PAW）、`ENCUT = 300` eV、格子定数 4.04 Å（この記事と同じ）の 31 原子のセルで、3 イメージの NEB（経路が左右対称なので、中央のイメージが最高点になる）。両端は DFT で緩和した。k 点は 6 × 6 × 6 で 0.585 eV（図の値）、同じ構造のまま 8 × 8 × 8 で一点計算すると 0.574 eV だった。GGA の表面補正は入れていない。MACE-MPA-0 のほうが 0.02〜0.03 eV 高い。k 点を増やすだけで DFT の値が 0.011 eV 変わる（k 点についてまだ収束していない）。したがって、この差は DFT の計算条件による不確かさと同程度である。この DFT の NEB は 16 ステップで、CPU 3 コアで 1 時間程度だった。
 [^exp]: Ehrhart（Landolt-Börnstein, New Series III/25, 1991）の値を、[Sandberg ほか、Phys. Rev. Lett. 89, 065901](https://doi.org/10.1103/PhysRevLett.89.065901) の Table II から引用した（原典は確認していない）。
@@ -281,7 +284,7 @@ MACE-MPA-0 は、この移動について DFT をよく再現している。
 
 | | バージョン・型番 |
 |---|---|
-| VPMDK | 0.6.0 |
+| VPMDK | 0.6.0（障壁とプロファイルは 0.6.2 でも同じ。`nebef.dat` の 0.019〜0.023 eV/Å は 0.6.2 の値） |
 | VTST のスクリプト | vtstscripts-1040 |
 | MACE-MPA-0 | medium のモデル（mace-torch 0.3.14） |
 | ASE | 3.27.0 |
@@ -310,7 +313,7 @@ MACE-MPA-0 は、この移動について DFT をよく再現している。
 
 ### VTST のスクリプトを書き換える必要はある？
 
-ない。イメージのフォルダごとに OUTCAR・OSZICAR・CONTCAR・vasprun.xml ができ、OUTCAR には nebresults.pl が読む接線方向の力の行も入るので、nebresults.pl・nebbarrier.pl・nebmovie.pl は VASP の出力と同じように読める。ただし 1 点だけ違いがあり、nebef.pl が並べる各 OUTCAR の力は、NEB の力ではなく、原子にかかる本当の力の最大値である。
+ない。イメージのフォルダごとに OUTCAR・OSZICAR・CONTCAR・vasprun.xml ができ、OUTCAR には nebresults.pl が読む接線方向の力の行も入るので、nebresults.pl・nebbarrier.pl・nebmovie.pl は VASP の出力と同じように読める。nebef.pl が並べる力は、VPMDK 0.6.2 以降では NEB の力の最大値である（0.6.1 以前では、原子にかかる本当の力の最大値だった）。
 
 ## リンク
 

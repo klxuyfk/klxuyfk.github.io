@@ -1,7 +1,7 @@
 ---
 date:
   created: 2026-12-01
-  updated: 2026-12-08
+  updated: 2026-12-26
 slug: vpmdk-introduction
 description: >-
   Run machine-learning potentials on your VASP input folders instead of DFT: add a BCAR, type
@@ -28,7 +28,7 @@ faq:
   - q: Does VPMDK use the GPU?
     a: Yes, when PyTorch finds one. Without a DEVICE line in BCAR the device is detected automatically; DEVICE=cpu or DEVICE=cuda fixes it.
   - q: Which machine-learning potentials does VPMDK support?
-    a: 26 backends in version 0.6.0, among them CHGNet, MACE, SevenNet, ORB, MatterSim, FAIRChem, GRACE, DeePMD, NequIP and Allegro. The MLP line in BCAR selects one; its Python package has to be installed in the same environment.
+    a: 32 backends in version 0.6.2, among them CHGNet, MACE, SevenNet, ORB, MatterSim, FAIRChem, GRACE, DeePMD, NequIP and Allegro. The MLP line in BCAR selects one; its Python package has to be installed in the same environment.
   - q: Which potential is used when there is no BCAR?
     a: CHGNet. It runs on the GPU if PyTorch sees one and on the CPU otherwise.
   - q: What can VPMDK not do?
@@ -40,7 +40,7 @@ faq:
   - q: Can phonopy and the VTST scripts read the results?
     a: Yes. phonopy --fc vasprun.xml reads the force constants of an IBRION = 5, 6, 7 or 8 run, and nebresults.pl reads the NEB image folders.
   - q: How is VPMDK different from VASP's own machine-learned force fields?
-    a: VASP's interface for universal machine-learned force fields runs inside VASP and needs a VASP 6.5 or later licence. VPMDK runs without VASP and switches among 26 backends with one line in BCAR.
+    a: VASP's interface for universal machine-learned force fields runs inside VASP and needs a VASP 6.5 or later licence. VPMDK runs without VASP and switches among 32 backends with one line in BCAR.
   - q: Is VPMDK affiliated with VASP Software GmbH?
     a: No. It is an independent project that reproduces VASP's file formats, not the program.
   - q: How do I cite VPMDK?
@@ -216,13 +216,13 @@ MODEL=7net-0
 ```
 
 `MLP` names the backend, `MODEL` the checkpoint or named model, and `DEVICE` is `cpu` or `cuda`
-(when it is left out, the device is detected; GRACE ignores it). VPMDK 0.6.0 has 26 backends:
+(when it is left out, the device is detected; GRACE ignores it). VPMDK 0.6.2 has 32 backends:
 
 `CHGNET`, `MATGL` (M3GNet), `MACE`, `MACE_SOYO`, `SEVENNET`, `ORB`, `MATTERSIM`, `FAIRCHEM`
 (FAIRChem v2 and UMA; `ESEN` is an alias, and v1 checkpoints use `FAIRCHEM_V1`), `GRACE`, `DEEPMD`
 (including DPA models), `NEQUIP`, `ALLEGRO`, `NEQUIX`, `ALIGNN` (ALIGNN-FF), `MATLANTIS`, `EQNORM`,
-`MATRIS`, `ALPHANET`, `HIENET`, `FLASHTP`, `BAM`, `PROPHET`, `UPET`, `TACE`, `EQUFLASH` and
-`EQUIFORMER_V3`.
+`MATRIS`, `ALPHANET`, `HIENET`, `FLASHTP`, `BAM`, `PROPHET`, `UPET`, `TACE`, `EQUFLASH`,
+`EQUIFORMER_V3`, `BAM_V2`, `HYFF`, `MENA`, `MOBIUS`, `ILMLIP` and `ATOMICFLOW`.
 
 Each backend needs its own Python package, and these packages often pin different PyTorch
 versions, so one environment per family of potentials avoids most installation trouble
@@ -239,7 +239,7 @@ for non-commercial use only. The
 |---|---|
 | `IBRION < 0` (or `NSW = 0`) | single point: energy, forces, stress |
 | `IBRION = 1, 2, 3` with `ISIF` | ionic or cell relaxation, stopped by `EDIFFG` (ASE's BFGS in all three cases) |
-| `IBRION = 0` with `TEBEG`, `POTIM`, `MDALGO` | molecular dynamics |
+| `IBRION = 0` with `TEBEG`, `POTIM`, `MDALGO`, `SMASS` | molecular dynamics at a fixed cell. From 0.6.2 on `SMASS` means what it means in VASP: with `MDALGO` 0 or 2, leaving it out gives NVE and `SMASS = 0` holds the temperature |
 | `IBRION = 5` or `6` (`POTIM`, `NFREE`) | finite-difference force constants |
 | `IBRION = 7` or `8` | the same finite differences, written in the layout of VASP's linear-response output (this is not DFPT) |
 | image folders `00/ 01/ …` with `IMAGES` | nudged elastic band, VTST style; set `LCLIMB = .TRUE.` for a climbing image, which is off by default |
@@ -348,7 +348,7 @@ Yes, when PyTorch finds one. Without a DEVICE line in BCAR the device is detecte
 
 ### Which machine-learning potentials does VPMDK support?
 
-26 backends in version 0.6.0, among them CHGNet, MACE, SevenNet, ORB, MatterSim, FAIRChem, GRACE, DeePMD, NequIP and Allegro. The MLP line in BCAR selects one; its Python package has to be installed in the same environment.
+32 backends in version 0.6.2, among them CHGNet, MACE, SevenNet, ORB, MatterSim, FAIRChem, GRACE, DeePMD, NequIP and Allegro. The MLP line in BCAR selects one; its Python package has to be installed in the same environment.
 
 ### Which potential is used when there is no BCAR?
 
@@ -372,7 +372,7 @@ Yes. phonopy --fc vasprun.xml reads the force constants of an IBRION = 5, 6, 7 o
 
 ### How is VPMDK different from VASP's own machine-learned force fields?
 
-VASP's interface for universal machine-learned force fields runs inside VASP and needs a VASP 6.5 or later licence. VPMDK runs without VASP and switches among 26 backends with one line in BCAR.
+VASP's interface for universal machine-learned force fields runs inside VASP and needs a VASP 6.5 or later licence. VPMDK runs without VASP and switches among 32 backends with one line in BCAR.
 The VASP side is described in the VASP wiki under
 [Running universal machine-learned force fields](https://www.vasp.at/wiki/index.php/Running_universal_machine-learned_force_fields).
 

@@ -1,5 +1,7 @@
 ---
-date: 2026-12-15
+date:
+  created: 2026-12-15
+  updated: 2026-12-26
 slug: vpmdk-server-mode
 description: >-
   VPMDK's server mode loads an ML potential once for many short runs and writes the same files. Twenty
@@ -248,6 +250,7 @@ folder and reads VASP files back.
 | `vpmdk run` finds no server although one is running | a custom `--socket` was used for `serve` but not for `run` | pass the same `--socket PATH` (or set `VPMDK_SOCKET`) for every command |
 | the batch is not faster | each calculation is long compared with the start-up | measure one folder with `time vpmdk`; server mode helps only if start-up is a large share |
 | a server is left running after a crash | the script stopped before `vpmdk stop` | run `vpmdk stop`; `--idle-timeout` also ends an idle server |
+| `vpmdk run` stops with exit code 5 | the `BCAR` in the calculation folder asks for a different setup than the server, or (0.6.2 and later) the model file changed after the server started, even if only its timestamp did | remove the potential settings from that `BCAR`; restart the server to use new weights |
 | the command is missing on Windows | no Unix-domain sockets | use WSL |
 
 ## What should I know before using it?

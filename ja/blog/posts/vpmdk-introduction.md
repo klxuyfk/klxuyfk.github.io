@@ -1,7 +1,7 @@
 ---
 date:
   created: 2026-12-01
-  updated: 2026-12-08
+  updated: 2026-12-26
 slug: vpmdk-introduction
 description: >-
   VASP の入力フォルダをそのまま使い、DFT の代わりに機械学習ポテンシャルで計算する。BCAR を 1 つ足して vpmdk と打てば、phonopy・VTST・ASE・pymatgen で読める OUTCAR・CONTCAR・vasprun.xml が出力される。VASP のライセンスは要らない。
@@ -26,7 +26,7 @@ faq:
   - q: GPU は使える？
     a: 使える。PyTorch が GPU を認識すれば GPU で動く。BCAR に DEVICE を書かなければ自動で決まり、DEVICE=cpu や DEVICE=cuda と書けば固定できる。
   - q: どの機械学習ポテンシャルに対応している？
-    a: 0.6.0 は 26 種のバックエンド（ポテンシャルの種類ごとに計算を担う Python パッケージ）に対応しており、CHGNet・MACE・SevenNet・ORB・MatterSim・FAIRChem・GRACE・DeePMD・NequIP・Allegro などを使える。どれを使うかは BCAR の MLP の行で選ぶ。選んだバックエンドのパッケージは、VPMDK と同じ Python 環境に入れておく。
+    a: 0.6.2 は 32 種のバックエンド（ポテンシャルの種類ごとに計算を担う Python パッケージ）に対応しており、CHGNet・MACE・SevenNet・ORB・MatterSim・FAIRChem・GRACE・DeePMD・NequIP・Allegro などを使える。どれを使うかは BCAR の MLP の行で選ぶ。選んだバックエンドのパッケージは、VPMDK と同じ Python 環境に入れておく。
   - q: BCAR が無いときはどのポテンシャルになる？
     a: CHGNet になる。PyTorch が GPU を認識していれば GPU、していなければ CPU で動く。
   - q: VPMDK でできないことは？
@@ -38,7 +38,7 @@ faq:
   - q: phonopy や VTST のスクリプトで結果を読める？
     a: 読める。IBRION = 5・6・7・8 で求めた力定数は phonopy --fc vasprun.xml で、NEB のイメージのフォルダは nebresults.pl で読める。
   - q: VASP 本体の学習済みポテンシャルの機能とどう違う？
-    a: VASP で汎用の機械学習力場を使うためのインターフェースは VASP 本体の中で動き、VASP 6.5 以降のライセンスが要る。VPMDK は VASP なしで動き、BCAR の 1 行で 26 種のバックエンドを切り替えられる。
+    a: VASP で汎用の機械学習力場を使うためのインターフェースは VASP 本体の中で動き、VASP 6.5 以降のライセンスが要る。VPMDK は VASP なしで動き、BCAR の 1 行で 32 種のバックエンドを切り替えられる。
   - q: VPMDK は VASP Software GmbH と関係がある？
     a: 関係はない。VPMDK は、VASP のプログラムではなくファイル形式を再現した独立のプロジェクトで、同社とは関係がない。
   - q: VPMDK を引用するには？
@@ -196,11 +196,12 @@ MODEL=7net-0
 ```
 
 `MLP` でバックエンド（ポテンシャルの種類ごとに計算を担う Python パッケージ）を、`MODEL` でチェックポイントかモデル名を、`DEVICE` で `cpu` か `cuda` を指定する（`DEVICE` を書かなければ自動で決まる。GRACE はこの指定を使わない）。
-VPMDK 0.6.0 が対応するバックエンドは次の 26 種である。
+VPMDK 0.6.2 が対応するバックエンドは次の 32 種である。
 
 `CHGNET`、`MATGL`（M3GNet）、`MACE`、`MACE_SOYO`、`SEVENNET`、`ORB`、`MATTERSIM`、`FAIRCHEM`（FAIRChem v2 と UMA。`ESEN` でも指定でき、v1 系のチェックポイントには `FAIRCHEM_V1` を使う）、
 `GRACE`、`DEEPMD`（DPA 系を含む）、`NEQUIP`、`ALLEGRO`、`NEQUIX`、`ALIGNN`（ALIGNN-FF）、`MATLANTIS`、`EQNORM`、
-`MATRIS`、`ALPHANET`、`HIENET`、`FLASHTP`、`BAM`、`PROPHET`、`UPET`、`TACE`、`EQUFLASH`、`EQUIFORMER_V3`。
+`MATRIS`、`ALPHANET`、`HIENET`、`FLASHTP`、`BAM`、`PROPHET`、`UPET`、`TACE`、`EQUFLASH`、`EQUIFORMER_V3`、
+`BAM_V2`、`HYFF`、`MENA`、`MOBIUS`、`ILMLIP`、`ATOMICFLOW`。
 
 バックエンドごとに別の Python パッケージが必要で、それぞれが求める PyTorch のバージョンは食い違うことが多い。
 ポテンシャルの種類ごとに環境を分けておけば、インストールで困ることはほとんどない（`python -m venv ~/venv-mace && source ~/venv-mace/bin/activate` で環境を作って有効にしたあと、`pip install vpmdk` で VPMDK を入れ、続けてバックエンドのパッケージを入れる）。
@@ -213,7 +214,7 @@ VPMDK 0.6.0 が対応するバックエンドは次の 26 種である。
 |---|---|
 | `IBRION < 0`（または `NSW = 0`） | 一点計算：エネルギー・力・応力 |
 | `IBRION = 1, 2, 3` と `ISIF` | 原子位置やセルの構造緩和（`EDIFFG` で収束を判定する。3 つとも ASE の BFGS） |
-| `IBRION = 0` と `TEBEG`・`POTIM`・`MDALGO` | 分子動力学 |
+| `IBRION = 0` と `TEBEG`・`POTIM`・`MDALGO`・`SMASS` | 分子動力学（セルは固定）。0.6.2 以降、`SMASS` の意味は VASP と同じで、`MDALGO` が 0 か 2 のとき、`SMASS` を省くと熱浴なし（NVE）、`SMASS = 0` で温度一定になる |
 | `IBRION = 5` か `6`（`POTIM`・`NFREE`） | 有限変位による力定数 |
 | `IBRION = 7` か `8` | `IBRION = 5`・`6` と同じ有限変位の力定数を、VASP の線形応答と同じ形式で書き出す（DFPT ではない） |
 | イメージのフォルダ `00/ 01/ …` と `IMAGES` | VTST 方式の NEB（climbing image は `LCLIMB = .TRUE.` のときだけ使う。既定では使わない） |
@@ -311,7 +312,7 @@ DFT の計算結果で学習したモデルで、電子状態を解かずに、�
 
 ### どの機械学習ポテンシャルに対応している？
 
-0.6.0 は 26 種のバックエンド（ポテンシャルの種類ごとに計算を担う Python パッケージ）に対応しており、CHGNet・MACE・SevenNet・ORB・MatterSim・FAIRChem・GRACE・DeePMD・NequIP・Allegro などを使える。どれを使うかは BCAR の MLP の行で選ぶ。選んだバックエンドのパッケージは、VPMDK と同じ Python 環境に入れておく。
+0.6.2 は 32 種のバックエンド（ポテンシャルの種類ごとに計算を担う Python パッケージ）に対応しており、CHGNet・MACE・SevenNet・ORB・MatterSim・FAIRChem・GRACE・DeePMD・NequIP・Allegro などを使える。どれを使うかは BCAR の MLP の行で選ぶ。選んだバックエンドのパッケージは、VPMDK と同じ Python 環境に入れておく。
 
 ### BCAR が無いときはどのポテンシャルになる？
 
@@ -335,7 +336,7 @@ PSTRESS を指定した計算の結果は、VASP と同じ規約で書き出す�
 
 ### VASP 本体の学習済みポテンシャルの機能とどう違う？
 
-VASP で汎用の機械学習力場を使うためのインターフェースは VASP 本体の中で動き、VASP 6.5 以降のライセンスが要る。VPMDK は VASP なしで動き、BCAR の 1 行で 26 種のバックエンドを切り替えられる。
+VASP で汎用の機械学習力場を使うためのインターフェースは VASP 本体の中で動き、VASP 6.5 以降のライセンスが要る。VPMDK は VASP なしで動き、BCAR の 1 行で 32 種のバックエンドを切り替えられる。
 VASP 側の説明は、VASP wiki の [Running universal machine-learned force fields](https://www.vasp.at/wiki/index.php/Running_universal_machine-learned_force_fields) にある。
 
 ### VPMDK は VASP Software GmbH と関係がある？

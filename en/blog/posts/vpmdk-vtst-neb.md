@@ -1,5 +1,7 @@
 ---
-date: 2026-12-11
+date:
+  created: 2026-12-11
+  updated: 2026-12-26
 slug: vpmdk-vtst-neb
 description: >-
   A climbing-image NEB with a machine-learning potential in VTST's folder layout: nebmake.pl, vpmdk,
@@ -22,7 +24,7 @@ faq:
   - q: Which VTST features are supported?
     a: The regular NEB (ICHAIN = 0) with optional climbing image, the SPRING constant and an optimizer chosen with IOPT, mapped to ASE optimizers (1 LBFGS, 3 MDMin in place of Quick-Min, 7 FIRE; 5 gives BFGS, and 2, 4, 6 and 8 fall back to BFGS with a warning). Dimer and other chain methods are not implemented.
   - q: Do the VTST scripts need changes?
-    a: No. Each image folder gets an OUTCAR, OSZICAR, CONTCAR and vasprun.xml, and the OUTCAR includes the tangent-force line that nebresults.pl reads, so nebresults.pl, nebbarrier.pl and nebmovie.pl read them as they read VASP output. One difference is that the force in each OUTCAR, which nebef.pl lists, is the largest true force and not the NEB force.
+    a: No. Each image folder gets an OUTCAR, OSZICAR, CONTCAR and vasprun.xml, and the OUTCAR includes the tangent-force line that nebresults.pl reads, so nebresults.pl, nebbarrier.pl and nebmovie.pl read them as they read VASP output. The force that nebef.pl lists is the largest NEB force from VPMDK 0.6.2 on; up to 0.6.1 it was the largest true force on an atom.
 ---
 
 # NEB with VTST scripts and a machine-learning potential (VPMDK)
@@ -215,7 +217,7 @@ vpmdk
 
 What VPMDK does with these tags:
 
-- numbered image folders plus `IMAGES`, `NSW > 0` and `IBRION > 0` start a spring-coupled NEB
+- numbered image folders plus `IMAGES`, `NSW > 0` and `IBRION` of 1 to 3 start a spring-coupled NEB
   (ASE's NEB underneath, with the improved tangent);
 - `LCLIMB = .TRUE.` turns on the climbing image. **It is off when the tag is missing**, unlike in
   VTST, and VPMDK prints a warning in that case;
@@ -274,13 +276,15 @@ coincides with a DFT (PBE) NEB of the same 31-atom cell, which gives 0.57–0.59
 What this post shows is that the
 VTST workflow runs unchanged with an MLP and returns a symmetric path in 14 s on a GPU (74 s on two CPU cores).
 
-`nebef.dat`, also written by `nebresults.pl`, lists the force that each image's `OUTCAR` reports;
-in VPMDK's `OUTCAR` this is the largest true force on an atom, not the NEB force the optimiser uses.
-Judge convergence from the `NEB converged` line of the log instead. Here `nebef.dat` lists about
-0.53 to 0.55 eV/Å on images 1, 2, 4 and 5, and 0.02 eV/Å on the climbing image. The first numbers
-are not a sign of failure: on the slope of the path the true force has a component along the
-path, which the NEB removes; only the part across the path has to vanish. At the saddle point the
-whole true force vanishes.
+`nebef.dat`, also written by `nebresults.pl`, lists the force that each image's `OUTCAR` reports.
+From VPMDK 0.6.2 on, the value for a moving image is the largest NEB force, the same quantity the
+convergence test uses. Run again with 0.6.2, images 1 to 5 list 0.019 to 0.023 eV/Å, all below the
+0.03 eV/Å set by `EDIFFG`.
+
+Up to 0.6.1 the same column held the largest true force on an atom, so a converged band still
+listed 0.53 to 0.55 eV/Å on images 1, 2, 4 and 5. That is not a sign of failure: on the slope of
+the path the true force keeps a component along the path. The energies and the barrier are the
+same in both versions.
 
 [^dft]: VASP 6.5.1, PBE (PAW), `ENCUT = 300` eV, the 31-atom cell at a = 4.04 Å (as in this post), and a three-image NEB (the path is symmetric, so the middle image is the highest point). The end points were relaxed with DFT. With a 6 × 6 × 6 k-point mesh the barrier is 0.585 eV (the curve in the figure); single points on the same structures with 8 × 8 × 8 give 0.574 eV. No GGA surface correction. MACE-MPA-0 is 0.02–0.03 eV higher; since more k-points alone move the DFT value by 0.011 eV and it is not yet converged, that difference is of the same order as the uncertainty of the DFT value from its settings. This DFT NEB took 16 steps, on the order of an hour on three CPU cores.
 [^exp]: Ehrhart (Landolt-Börnstein, New Series III/25, 1991), as quoted in Table II of [Sandberg et al., Phys. Rev. Lett. 89, 065901](https://doi.org/10.1103/PhysRevLett.89.065901) (the original was not checked).
@@ -335,7 +339,7 @@ whole true force vanishes.
 
 | | Version or model |
 |---|---|
-| VPMDK | 0.6.0 |
+| VPMDK | 0.6.0 (0.6.2 gives the same barrier and profile; the 0.019 to 0.023 eV/Å in `nebef.dat` are from 0.6.2) |
 | VTST scripts | vtstscripts-1040 |
 | MACE-MPA-0 | medium model (mace-torch 0.3.14) |
 | ASE | 3.27.0 |
@@ -364,7 +368,7 @@ The regular NEB (ICHAIN = 0) with optional climbing image, the SPRING constant a
 
 ### Do the VTST scripts need changes?
 
-No. Each image folder gets an OUTCAR, OSZICAR, CONTCAR and vasprun.xml, and the OUTCAR includes the tangent-force line that nebresults.pl reads, so nebresults.pl, nebbarrier.pl and nebmovie.pl read them as they read VASP output. One difference is that the force in each OUTCAR, which nebef.pl lists, is the largest true force and not the NEB force.
+No. Each image folder gets an OUTCAR, OSZICAR, CONTCAR and vasprun.xml, and the OUTCAR includes the tangent-force line that nebresults.pl reads, so nebresults.pl, nebbarrier.pl and nebmovie.pl read them as they read VASP output. The force that nebef.pl lists is the largest NEB force from VPMDK 0.6.2 on; up to 0.6.1 it was the largest true force on an atom.
 
 ## Links
 
